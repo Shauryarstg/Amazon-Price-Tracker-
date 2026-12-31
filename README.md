@@ -2,8 +2,6 @@
 
 # Amazon Price Tracker 🛒
 
-**Multi-user full-stack price monitoring, SQLite time-series tracking, and email alerting for Amazon India (`amazon.in`).**
-
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
