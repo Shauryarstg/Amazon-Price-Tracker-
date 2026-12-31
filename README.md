@@ -11,37 +11,71 @@
 
 </div>
 
+## 🎯 Overview
+
+Amazon Price Tracker is a multi-user web application designed to monitor Amazon India product prices, track price fluctuations, and notify users when their desired prices are reached.
+
+Built using Python FastAPI, SQLite, and React, the application combines automated web scraping with an interactive analytics dashboard to provide a seamless price-monitoring experience.
+
+Each user has a private watchlist, independent price history, and personalized email notifications, ensuring that product data remains isolated across accounts.
+
+## ✨ Key Features
+
+### 1. 🔐 User Authentication & Security
+
+* **Secure Registration & Login:** Individual user accounts with authentication.
+* **Password Protection:** Salted scrypt password hashing for secure credential storage.
+* **JWT Authentication:** Signed HS256 bearer tokens with a 7-day expiry.
+* **Private Watchlists:** Users can access and manage only their own products and price history.
+* **Session Management:** Automatic handling of expired or invalid authentication sessions.
+
+### 2. 📦 Smart Product Tracking
+
+* **Amazon URL Integration:** Add products directly using their Amazon India URLs.
+* **Automatic Product Fetching:** Fetch product titles and current prices when adding a product.
+* **Custom Target Prices:** Set individual price thresholds for every tracked product.
+* **Full CRUD Operations:** Add, view, edit, and delete products from your watchlist.
+* **Inline Confirmation:** Confirmation before removing tracked products.
+
+### 3. 📉 Interactive Price Analytics
+
+* **Price History Visualization:** Interactive area and line charts powered by Recharts.
+* **Target Price Reference:** Dashed reference line indicating the desired purchase price.
+* **Price Statistics:** Displays minimum, average, and maximum recorded prices.
+* **Dynamic Tooltips:** View detailed price information across historical data points.
+* **Theme-Aware Charts:** Visualizations automatically adapt to the selected theme.
+
+### 4. 📧 Automated Email Notifications
+
+* **Price-Drop Alerts:** Receive notifications when a product reaches or falls below its target price.
+* **Personalized Notifications:** Emails are sent directly to the registered email address of the user tracking the product.
+* **Resend Integration:** Transactional HTML emails delivered through the Resend API.
+* **Individual Alert Handling:** Each notification is associated with its respective product owner.
+
+### 5. 📊 Modern Dashboard
+
+* **KPI Summary Cards:** Quick overview of tracked products and price-monitoring activity.
+* **Smart Filtering:** Filter products by All, Target Hit, Close, and Tracking.
+* **Product Search:** Quickly find products in your watchlist.
+* **Dark & Light Mode:** Switch between themes with preferences persisted in localStorage.
+* **Toast Notifications:** Instant feedback for application actions.
+* **Responsive Interface:** Modern React 19 and Tailwind CSS v4 design.
+
 ---
 
-A multi-user web application and CLI tool that monitors Amazon India product prices, isolates every user's watchlist in **SQLite**, visualizes price trends in an interactive **React + Tailwind CSS** dashboard powered by **Recharts**, and dispatches transactional HTML email alerts via the **Resend API** directly to each user's registered email address.
+## 🔄 System Architecture
 
-## ✨ Features
+The application follows a modular client-server architecture:
 
-- **User Authentication & Private Watchlists:** Sign up / sign in with salted `scrypt` password hashing and signed `HS256` bearer tokens (7-day expiry). Each user sees and manages only their own products and price history.
-- **Per-User Email Alerts:** Price-drop notifications via Resend are sent directly to the account email of the user tracking the product.
-- **Modern Web Dashboard:** Responsive React 19 + Tailwind CSS v4 interface with a **dark/light mode toggle** (dark by default, persisted in `localStorage`), KPI summary cards, search, status filter pills (`All`, `Target Hit`, `Close`, `Tracking`), and toast notifications.
-- **Interactive Price History Charts:** Recharts area/line visualization with theme-aware colors, custom tooltips, min/avg/max statistics, and a dashed target-price reference line.
-- **Full CRUD Watchlist:** Add Amazon product URLs (with optional auto-fetch of title and current price), edit target thresholds, and remove products with inline confirmation.
-- **One-Click & Bulk Price Checks:** Trigger a live scrape for a single product or your entire watchlist directly from the UI.
-- **Deployment Ready:** Configured with `VITE_API_URL`, dynamic `ALLOWED_ORIGINS` CORS, `DATABASE_PATH`, `frontend/vercel.json`, and `render.yaml`.
-- **Shared CLI Runner:** `Price_Tracker.py` reuses the same SQLite database and scraper module for headless checks.
+1. **Frontend:** React dashboard handles authentication, product management, analytics, and user interactions.
+2. **Backend API:** FastAPI manages authentication, protected endpoints, product operations, and price-check requests.
+3. **Database:** SQLite stores user accounts, tracked products, and historical price records with user-level isolation.
+4. **Scraping Engine:** Requests and BeautifulSoup extract product information and current prices from Amazon India.
+5. **Email Service:** Resend delivers personalized price-drop notifications to the respective users.
 
-## 🔄 Architecture
+---
 
-```mermaid
-flowchart LR
-    U["React + Vite + Tailwind<br/>(Vercel / :5173)"] -->|"REST API + Bearer JWT"| A["FastAPI + Uvicorn<br/>(Render / :8000)"]
-    CLI["Price_Tracker.py<br/>(Optional CLI)"] --> DB
-    A -->|"Auth (scrypt + HS256)"| AUTH["auth.py"]
-    A -->|"User-Scoped SQL CRUD"| DB["SQLite Database<br/>(price_tracker.db)"]
-    A -->|"HTTP GET (15s timeout)"| AMZ["Amazon India<br/>Product Page"]
-    AMZ -->|"HTML DOM"| P["BeautifulSoup + lxml<br/>Parser"]
-    P -->|"Title & Price"| DB
-    A -->|"Price <= Target?"| R["Resend API<br/>(To User Email)"]
-    ENV[".env / Env Vars"] --> A
-```
-
-## 🛠️ Tech Stack
+## 🛠️ Technology Stack
 
 | Layer | Technologies |
 | --- | --- |
@@ -90,118 +124,32 @@ Price_Tracker/
 └── README.md
 ```
 
-## 🚀 Local Setup
-
-### Prerequisites
-
-- **Python 3.9+**
-- **Node.js (LTS)** and **npm**
-- A [**Resend**](https://resend.com/) account and API key *(optional for browsing; required to send email alerts)*
-
-### 1. Clone & Configure Environment
-
-```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
-```
-
-Copy `.env.example` to `.env` and fill in your values:
-
-| Variable | Required | Description |
-| --- | :---: | --- |
-| `JWT_SECRET` | Yes (prod) | Long random secret used to sign login tokens |
-| `RESEND_API_KEY` | For alerts | Resend API authentication key |
-| `SENDER_EMAIL` | For alerts | Verified sender address (or `onboarding@resend.dev`) |
-| `ALLOWED_ORIGINS` | In prod | Comma-separated frontend URLs allowed by CORS |
-| `DATABASE_PATH` | Optional | Custom SQLite file path (e.g., persistent disk mount) |
-
-> [!CAUTION]
-> Never commit `.env` or hardcode API keys/secrets. `.gitignore` excludes `.env`, `*.db`, `node_modules/`, and `frontend/dist/`.
-
-### 2. Start the Backend API
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1   # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload
-```
-
-- API: `http://127.0.0.1:8000`
-- Swagger UI: `http://127.0.0.1:8000/docs`
-
-### 3. Start the Frontend
-
-In a second terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open **`http://localhost:5173`**, create your account, and start tracking products.
-
-> **Note:** On an existing local database migrating from the single-user version, pre-existing products are automatically assigned to the **first account** you register.
-
-## 🌐 Deploying Live (Render + Vercel)
-
-### 1. Deploy Backend on Render
-1. Push this repository to GitHub.
-2. In [Render](https://render.com/), choose **New → Blueprint** (or **Web Service**) and select your repo — `render.yaml` configures:
-   - **Build Command:** `pip install -r backend/requirements.txt`
-   - **Start Command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
-   - **Health Check:** `/api/health`
-3. Set `RESEND_API_KEY` and `SENDER_EMAIL` in Render's Environment tab (`JWT_SECRET` is auto-generated).
-4. Copy your deployed backend URL (e.g., `https://amazon-price-tracker-api.onrender.com`).
-
-> [!IMPORTANT]
-> Render's free tier uses an ephemeral filesystem — SQLite data in `/tmp/price_tracker.db` resets on redeploy/restart. For permanent storage, attach a persistent disk and point `DATABASE_PATH` to it (e.g., `/var/data/price_tracker.db`), or migrate to a hosted PostgreSQL database (such as Supabase or Neon).
-
-### 2. Deploy Frontend on Vercel
-1. In [Vercel](https://vercel.com/), import the same GitHub repo.
-2. Set **Root Directory** to `frontend`.
-3. Add the environment variable:
-   ```env
-   VITE_API_URL=https://amazon-price-tracker-api.onrender.com/api
-   ```
-4. Deploy — `frontend/vercel.json` handles SPA routing automatically.
-
-### 3. Enable CORS on Render
-Back in Render, set `ALLOWED_ORIGINS` to your live Vercel URL (e.g., `https://your-app.vercel.app`) and redeploy/restart the service.
-
 ## 📡 API Endpoints
 
-| Method | Endpoint | Auth | Description |
-| --- | --- | :---: | --- |
-| `GET` | `/api/health` | Public | Health check |
-| `GET` | `/api/status` | Public | Email alert delivery status (no secrets exposed) |
-| `POST` | `/api/auth/register` | Public | Create a new account and return a JWT |
-| `POST` | `/api/auth/login` | Public | Authenticate and return a JWT |
-| `GET` | `/api/auth/me` | Bearer | Get the currently signed-in user |
-| `GET` | `/api/summary` | Bearer | KPI metrics for the signed-in user |
-| `GET` | `/api/products` | Bearer | List the signed-in user's tracked products |
-| `POST` | `/api/products` | Bearer | Add a tracked product (optional auto-fetch) |
-| `PATCH` | `/api/products/{id}` | Bearer | Update title, URL, or target price |
-| `DELETE` | `/api/products/{id}` | Bearer | Delete a product and its history |
-| `GET` | `/api/history?product_id={id}` | Bearer | Fetch price history for the user's products |
-| `POST` | `/api/check` | Bearer | Scrape all of the user's tracked products |
-| `POST` | `/api/products/{id}/check` | Bearer | Scrape one product and alert the owner if hit |
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/api/health` | Public | Backend health check |
+| GET | `/api/status` | Public | Email delivery status |
+| POST | `/api/auth/register` | Public | Register a new account |
+| POST | `/api/auth/login` | Public | Authenticate and receive JWT |
+| GET | `/api/auth/me` | Bearer | Get current user information |
+| GET | `/api/summary` | Bearer | Retrieve dashboard KPI metrics |
+| GET | `/api/products` | Bearer | List user's tracked products |
+| POST | `/api/products` | Bearer | Add a product to watchlist |
+| PATCH | `/api/products/{id}` | Bearer | Update product details or target price |
+| DELETE | `/api/products/{id}` | Bearer | Delete product and its history |
+| GET | `/api/history?product_id={id}` | Bearer | Retrieve product price history |
+| POST | `/api/check` | Bearer | Check all tracked products |
+| POST | `/api/products/{id}/check` | Bearer | Check an individual product |
 
-## ⌨️ CLI Mode *(Optional)*
-
-```bash
-python Price_Tracker.py
-```
-
-Checks all products stored in SQLite and sends alerts to each product owner's email address (falling back to `RECEIVER_EMAIL` for unowned rows).
+---
 
 ## ⚠️ Notes & Disclaimer
 
-- Selectors and INR (`₹`) parsing target **Amazon India (`amazon.in`)**.
-- Cloud server IPs (e.g., Render/Railway) may encounter Amazon rate limits or CAPTCHAs more frequently than local connections.
-- Intended strictly for **personal and educational use**.
+* The scraper and INR (₹) price parsing are designed specifically for Amazon India (`amazon.in`).
+* Amazon may introduce rate limits, CAPTCHA challenges, or changes to its page structure that affect scraping reliability.
+* Cloud hosting providers may encounter more frequent blocking than local connections.
+* Email alerts require valid Resend API credentials and an appropriately configured sender address.
+* The application is intended for personal and educational use.
 
-## 📄 License
-
-No license file is included yet. Add one (e.g., the [MIT License](https://choosealicense.com/licenses/mit/)) before publishing publicly.
+---
